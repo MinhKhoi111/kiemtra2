@@ -1,0 +1,69 @@
+@page
+@model PCMSystem.Pages.Challenges.IndexModel
+
+@{
+    ViewData["Title"] = "Sàn đấu Kèo";
+}
+
+<div class="container mt-5">
+    <h1 class="mb-4">🎾 Sàn đấu Kèo - Vợt Thủ Phố Núi</h1>
+
+    <div class="mb-3">
+        <a asp-page="./Create" class="btn btn-success btn-lg">
+            ➕ Tạo Kèo mới
+        </a>
+    </div>
+
+    <div class="row">
+        @foreach (var challenge in Model.Challenges)
+        {
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100 shadow-sm border-@(challenge.Status == "Open" ? "success" : challenge.Status == "Closed" ? "warning" : "secondary")">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title mb-0">@challenge.Title</h5>
+                            <span class="badge @(challenge.Status == "Open" ? "bg-success" : challenge.Status == "Closed" ? "bg-warning text-dark" : "bg-secondary")">
+                                @(challenge.Status == "Open" ? "Đang mở" : challenge.Status == "Closed" ? "Chốt rồi" : "Hoàn thành")
+                            </span>
+                        </div>
+
+                        <p class="text-muted small mb-2">
+                            <strong>Người tạo:</strong> @challenge.Creator.FullName
+                        </p>
+
+                        <div class="mb-3">
+                            <p class="card-text">
+                                <strong>Thể thức:</strong> 
+                                <span class="badge bg-info">@challenge.ModeDisplay</span>
+                            </p>
+                            <p class="card-text">
+                                <strong>Phần thưởng:</strong> @challenge.RewardDescription
+                            </p>
+                        </div>
+
+                        @if (challenge.Mode == 2) // Mini-game
+                        {
+                            <div class="alert alert-warning p-2 small mb-2">
+                                💰 <strong>Lệ phí:</strong> @challenge.EntryFee.ToString("C0") / người<br/>
+                                🏆 <strong>Quỹ thưởng hiện tại:</strong> <strong class="text-success">@challenge.TotalPot.ToString("C0")</strong>
+                            </div>
+                        }
+
+                        <p class="text-muted small mb-3">
+                            👥 <strong>@challenge.Participants.Count</strong> người tham gia
+                        </p>
+
+                        <a asp-page="./Details" asp-route-id="@challenge.Id" class="btn btn-primary btn-sm w-100">
+                            Xem chi tiết
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (Model.Challenges.Count == 0)
+    {
+        <div class="alert alert-info">Chưa có kèo nào. Hãy tạo kèo đầu tiên!</div>
+    }
+</div>
